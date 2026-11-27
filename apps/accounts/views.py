@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from apps.orders.models import Order
-from .forms import UserLoginForm, UserRegisterForm
+from .forms import UserLoginForm, UserProfileUpdateForm, UserRegisterForm
 
 
 def _get_safe_redirect_url(request, fallback_url="accounts:dashboard"):
@@ -69,9 +69,23 @@ def logout_view(request):
 
 @login_required
 def dashboard_view(request):
+    if request.method == "POST" and "update_profile" in request.POST:
+        profile_form = UserProfileUpdateForm(request.POST, instance=request.user)
+        if profile_form.is_valid():
+            user = profile_form.save(commit=False)
+            user.first_name = profile_form.cleaned_data["first_name"].strip().title()
+            user.last_name = profile_form.cleaned_data["last_name"].strip().title()
+            user.phone = profile_form.cleaned_data["phone"].strip()
+            user.save()
+            messages.success(request, f"Wasifu wako umesasishwa kikamilifu! Jina lako kamili ni: {user.get_full_name()}.")
+            return redirect("accounts:dashboard")
+    else:
+        profile_form = UserProfileUpdateForm(instance=request.user)
+
     orders = Order.objects.filter(user=request.user).prefetch_related("items")
     context = {
         "orders": orders,
+        "profile_form": profile_form,
     }
     return render(request, "accounts/dashboard.html", context)
 

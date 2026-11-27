@@ -15,6 +15,10 @@ class User(AbstractUser):
         default=Role.CUSTOMER,
     )
 
+    def get_full_name(self):
+        full_name = f"{self.first_name} {self.last_name}".strip()
+        return full_name if full_name else self.username
+
     def __str__(self):
         return f"{self.username} ({self.get_role_display()})"
 

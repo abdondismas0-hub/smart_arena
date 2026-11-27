@@ -7,14 +7,14 @@ User = get_user_model()
 
 class UserRegisterForm(UserCreationForm):
     first_name = forms.CharField(
-        required=False,
+        required=True,
         label="Jina la Kwanza",
-        widget=forms.TextInput(attrs={"placeholder": "Mfano: Juma"}),
+        widget=forms.TextInput(attrs={"placeholder": "Mfano: Abdon"}),
     )
     last_name = forms.CharField(
-        required=False,
+        required=True,
         label="Jina la Ukoo / Pili",
-        widget=forms.TextInput(attrs={"placeholder": "Mfano: Mwinyi"}),
+        widget=forms.TextInput(attrs={"placeholder": "Mfano: Dismas"}),
     )
     email = forms.EmailField(
         required=True,
@@ -35,6 +35,12 @@ class UserRegisterForm(UserCreationForm):
             "username": "Jina la Mtumiaji (Username)",
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            existing = field.widget.attrs.get("class", "")
+            field.widget.attrs["class"] = f"{existing} w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm text-slate-800 transition shadow-sm".strip()
+
     def clean_email(self):
         email = self.cleaned_data.get("email", "").strip().lower()
         if User.objects.filter(email__iexact=email).exists():
@@ -43,6 +49,8 @@ class UserRegisterForm(UserCreationForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
+        user.first_name = self.cleaned_data.get("first_name", "").strip().title()
+        user.last_name = self.cleaned_data.get("last_name", "").strip().title()
         user.email = self.cleaned_data["email"].strip().lower()
         user.phone = self.cleaned_data["phone"].strip()
         # Usalama: Kila anayejisajili hapa ni CUSTOMER pekee
@@ -52,6 +60,38 @@ class UserRegisterForm(UserCreationForm):
         if commit:
             user.save()
         return user
+
+
+class UserProfileUpdateForm(forms.ModelForm):
+    first_name = forms.CharField(
+        required=True,
+        label="Jina la Kwanza",
+        widget=forms.TextInput(attrs={
+            "placeholder": "Mfano: Abdon",
+            "class": "w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm text-slate-800 transition shadow-sm",
+        }),
+    )
+    last_name = forms.CharField(
+        required=True,
+        label="Jina la Ukoo / Pili",
+        widget=forms.TextInput(attrs={
+            "placeholder": "Mfano: Dismas",
+            "class": "w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm text-slate-800 transition shadow-sm",
+        }),
+    )
+    phone = forms.CharField(
+        required=False,
+        max_length=20,
+        label="Namba ya Simu",
+        widget=forms.TextInput(attrs={
+            "placeholder": "+255 7XX XXX XXX",
+            "class": "w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm text-slate-800 transition shadow-sm",
+        }),
+    )
+
+    class Meta:
+        model = User
+        fields = ["first_name", "last_name", "phone"]
 
 
 class UserLoginForm(AuthenticationForm):
