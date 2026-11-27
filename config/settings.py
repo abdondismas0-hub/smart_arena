@@ -132,7 +132,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
@@ -149,14 +149,26 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# Email
+# Email Configuration (Django 6+ MAILERS)
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': os.environ.get(
+            'EMAIL_BACKEND',
+            'django.core.mail.backends.console.EmailBackend' if DEBUG else 'django.core.mail.backends.smtp.EmailBackend'
+        ),
+        'OPTIONS': {
+            'host': os.environ.get('EMAIL_HOST', 'smtp.gmail.com'),
+            'port': int(os.environ.get('EMAIL_PORT', 587)),
+            'username': os.environ.get('EMAIL_HOST_USER', ''),
+            'password': os.environ.get('EMAIL_HOST_PASSWORD', ''),
+            'use_tls': os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes'),
+        },
     },
 }
+
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Smart Arena <noreply@smartarena.co.tz>')
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -174,6 +186,10 @@ CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # Siku 7
 
+# CSRF Trusted Origins (Muhimu kwa maombi ya POST unapopeleka hewani kama vile Render, Railway au custom domain)
+_csrf_origins = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in _csrf_origins.split(",") if origin.strip()]
+
 # ==============================================================================
 # HTTPS, SSL & Security Headers (Active when DEBUG=False)
 # ==============================================================================
@@ -190,14 +206,9 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 
-    # 4. Tambua HTTPS inapokuwa nyuma ya Reverse Proxy (Nginx, Cloudflare, n.k.)
+    # 4. Tambua HTTPS inapokuwa nyuma ya Reverse Proxy (Render, Railway, Nginx, Cloudflare)
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
     # 5. Zuia MIME sniffing na mashambulizi ya Clickjacking
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = "DENY"
-
-    # 6. Vikoa vinavyoaminika kwa CSRF (kama vimeainishwa kwenye .env)
-    _csrf_origins = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
-    if _csrf_origins:
-        CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in _csrf_origins.split(",") if origin.strip()]
