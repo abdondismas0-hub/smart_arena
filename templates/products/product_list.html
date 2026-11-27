@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{% if selected_category %}{{ selected_category.name }} — Smart Arena{% else %}Bidhaa Zote — Smart Arena{% endif %}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- SEARCH & FILTER HEADER -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black text-slate-900">
+                    {% if selected_category %}
+                    {{ selected_category.name }}
+                    {% else %}
+                    Bidhaa Zote
+                    {% endif %}
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">
+                    Gundua vifaa na bidhaa bora zinazopatikana kwenye duka letu.
+                </p>
+            </div>
+
+            <!-- SEARCH BAR -->
+            <form method="get" class="flex items-center gap-2 w-full md:w-auto">
+                <div class="relative w-full md:w-80">
+                    <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Tafuta jina la bidhaa..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-slate-800 placeholder-slate-400 text-sm outline-none transition bg-slate-50/50 focus:bg-white">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <button type="submit" class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition shrink-0 cursor-pointer">
+                    Tafuta
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        {% for product in products %}
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md hover:border-emerald-200 transition-all duration-200 flex flex-col group">
+            
+            <!-- IMAGE -->
+            <a href="{% url 'products:product_detail' product.slug %}" class="block relative aspect-square bg-slate-100 overflow-hidden">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center text-4xl text-slate-300">
+                    🛍️
+                </div>
+                {% endif %}
+
+                <!-- STOCK BADGE -->
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider backdrop-blur-md shadow-sm
+                    {% if product.stock > 0 %}bg-emerald-500/90 text-white{% else %}bg-rose-500/90 text-white{% endif %}">
+                    {% if product.stock > 0 %}Ipo Stoo ({{ product.stock }}){% else %}Imeisha{% endif %}
+                </span>
+            </a>
+
+            <!-- CONTENT -->
+            <div class="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                        {{ product.category.name }}
+                    </span>
+                    <a href="{% url 'products:product_detail' product.slug %}" class="font-extrabold text-slate-900 text-sm hover:text-emerald-600 transition line-clamp-2 leading-tight">
+                        {{ product.name }}
+                    </a>
+                </div>
+
+                <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] text-slate-400 block -mb-0.5">Bei</span>
+                        <span class="font-black text-emerald-600 text-sm sm:text-base">TZS {{ product.price }}</span>
+                    </div>
+
+                    <a href="{% url 'products:product_detail' product.slug %}" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white text-xs font-bold transition flex items-center gap-1">
+                        <span class="hidden sm:inline">Angalia</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+        {% empty %}
+        <div class="col-span-full py-16 text-center bg-white rounded-2xl border border-slate-200">
+            <p class="text-base font-semibold text-slate-600 mb-2">Hakuna bidhaa zilizopatikana.</p>
+            <a href="{% url 'products:product_list' %}" class="text-sm font-bold text-emerald-600 hover:underline">
+                Ona bidhaa zote &rarr;
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Arena - Karibu{% endblock %}
+
+{% block content %}
+<section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="max-w-2xl">
+            <span
+                class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full mb-3">
+                Smart Arena Storefront
+            </span>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2">
+                Karibu Smart Arena
+            </h1>
+            <p class="text-slate-600">
+                Pata bidhaa bora kwa urahisi, weka kwenye kikapu, na kamilisha checkout kwa hatua chache salama.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'products:product_list' %}"
+                class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-3 rounded-xl transition">
+                Vinjari Bidhaa
+            </a>
+            {% if cart|length > 0 %}
+            <a href="{% url 'orders:order_create' %}"
+                class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-5 py-3 rounded-xl transition">
+                Nenda Checkout ({{ cart|length }})
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section id="ai-advisor" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-8 scroll-mt-24">
+    <h2 class="text-lg font-bold text-slate-900 mb-1">Msaidizi wa Ununuzi (Smart Arena AI)</h2>
+    <p class="text-sm text-slate-600 mb-4">
+        Uliza mapendekezo ya bidhaa, mambo ya kuzingatia kuhusu ubora, au maswali madogo kuhusu oda na malipo.
+    </p>
+
+    <form action="{% url 'core:ai_advisor' %}" method="post" class="flex flex-col sm:flex-row gap-3">
+        {% csrf_token %}
+        <input type="text" name="question" value="{{ ai_question }}"
+            placeholder="Mfano: Ninahitaji bidhaa nzuri ya matumizi ya kila siku, nishauri..."
+            class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            required>
+        <button type="submit"
+            class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition cursor-pointer">
+            Uliza AI
+        </button>
+    </form>
+
+    {% if ai_answer %}
+    <div class="mt-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-slate-800 whitespace-pre-line">
+        <div class="font-bold text-emerald-900 mb-1">Jibu la Msaidizi wa Smart Arena:</div>
+        {{ ai_answer }}
+    </div>
+    {% endif %}
+</section>
+
+<section class="mb-10">
+    <h2 class="text-xl font-bold text-slate-900 mb-4">Makundi ya Bidhaa</h2>
+    <div class="flex flex-wrap gap-2.5">
+        {% for category in categories %}
+        <a href="{% url 'products:product_by_category' category.slug %}"
+            class="bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-medium px-4 py-2 rounded-xl text-sm transition">
+            {{ category.name }}
+        </a>
+        {% empty %}
+        <p class="text-slate-500 text-sm">Hakuna makundi ya bidhaa bado.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section>
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold text-slate-900">Bidhaa Mpya</h2>
+        <a href="{% url 'products:product_list' %}" class="text-sm font-semibold text-emerald-700 hover:underline">
+            Ona zote &rarr;
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for product in featured_products %}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-44 object-cover bg-slate-100">
+            {% else %}
+            <div class="w-full h-44 bg-slate-100 flex items-center justify-center text-slate-400 text-sm">
+                Hakuna Picha
+            </div>
+            {% endif %}
+            <div class="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs text-slate-500">{{ product.category.name }}</span>
+                    <h3 class="font-bold text-slate-900 mt-0.5">{{ product.name }}</h3>
+                    <p class="text-emerald-700 font-extrabold mt-2">TZS {{ product.price }}</p>
+                </div>
+                <a href="{% url 'products:product_detail' product.slug %}"
+                    class="mt-4 block text-center bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-2 rounded-xl transition">
+                    Angalia Bidhaa
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-slate-500">Hakuna bidhaa zilizopakiwa bado.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

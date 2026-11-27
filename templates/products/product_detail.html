@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — Smart Arena{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-10">
+
+    <!-- BREADCRUMBS -->
+    <nav class="flex items-center gap-2 text-xs text-slate-500 font-medium">
+        <a href="{% url 'core:home' %}" class="hover:text-emerald-600 transition">Nyumbani</a>
+        <span>/</span>
+        <a href="{% url 'products:product_list' %}" class="hover:text-emerald-600 transition">Bidhaa</a>
+        <span>/</span>
+        <a href="{% url 'products:product_by_category' product.category.slug %}" class="hover:text-emerald-600 transition">{{ product.category.name }}</a>
+        <span>/</span>
+        <span class="text-slate-800 font-bold truncate max-w-[200px]">{{ product.name }}</span>
+    </nav>
+
+    <!-- PRODUCT SHOWCASE (2 COLUMNS) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+
+        <!-- LEFT: PRODUCT IMAGE -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden aspect-square flex items-center justify-center relative">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+            {% else %}
+            <span class="text-7xl text-slate-300">🛍️</span>
+            {% endif %}
+
+            <!-- STOCK BADGE OVERLAY -->
+            <div class="absolute top-3 left-3">
+                {% if product.in_stock %}
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-600/90 backdrop-blur-md text-white shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                    Zimebaki {{ product.stock }}
+                </span>
+                {% else %}
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-600/90 backdrop-blur-md text-white shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                    Imeisha Stoo
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- RIGHT: PRODUCT DETAILS & ACTIONS -->
+        <div class="space-y-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">
+                    {{ product.category.name }}
+                </span>
+                <h1 class="text-2xl md:text-3xl font-black text-slate-900 mt-2 leading-tight">
+                    {{ product.name }}
+                </h1>
+            </div>
+
+            <!-- PRICE CARD -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex items-baseline justify-between">
+                <div>
+                    <span class="text-[11px] uppercase font-bold tracking-wider text-slate-400 block -mb-0.5">Bei ya Bidhaa</span>
+                    <span class="text-3xl font-black text-emerald-600">TZS {{ product.price }}</span>
+                </div>
+                <div class="text-right text-xs text-slate-500">
+                    <span class="text-emerald-600 font-semibold">✓ Usafirishaji wa Haraka</span>
+                </div>
+            </div>
+
+            <!-- DESCRIPTION -->
+            <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Maelezo ya Bidhaa</h3>
+                <div class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                    {{ product.description|default:"Hakuna maelezo ya ziada yaliyowekwa kwa bidhaa hii bado." }}
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS: ADD TO CART & NUNUA SASA -->
+            {% if product.in_stock %}
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+                <form action="{% url 'cart:cart_add' product.id %}" method="post" id="productActionForm" class="space-y-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" id="cartNextInput" value="{% url 'cart:cart_detail' %}">
+
+                    <div class="flex items-center gap-3">
+                        <label for="id_quantity" class="text-xs font-bold uppercase tracking-wider text-slate-700">Idadi:</label>
+                        <input id="id_quantity" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}"
+                            class="w-20 px-3 py-2 rounded-xl border border-slate-300 text-center font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <span class="text-xs text-slate-400">(Kiwango cha juu: {{ product.stock }})</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <!-- 1. WEKA KWENYE KIKAPU (ADD TO CART) -->
+                        <button type="submit" onclick="document.getElementById('cartNextInput').value='{% url 'cart:cart_detail' %}'"
+                            class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                            <span>Weka Kikapuni</span>
+                        </button>
+
+                        <!-- 2. NUNUA SASA (BUY NOW - INSTANT CHECKOUT) -->
+                        <button type="submit" onclick="document.getElementById('cartNextInput').value='{% url 'orders:order_create' %}'"
+                            class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-emerald-700/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Nunua Sasa</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% else %}
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+                Samahani, bidhaa hii imeisha stoo kwa sasa. Tafadhali tembelea tena baadae au wasiliana nasi.
+            </div>
+            {% endif %}
+
+            <!-- SINGLE ELEGANT AI PRODUCT ADVISOR BOX -->
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                            AI
+                        </div>
+                        <h4 class="text-xs font-extrabold text-slate-900">Una Swali Kuhusu Bidhaa Hii?</h4>
+                    </div>
+                    <button type="button" onclick="openSmartArenaChat('', '{{ product.id }}', '{{ product.name|escapejs }}')"
+                        class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline cursor-pointer">
+                        Fungua Chati &rarr;
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                    <button type="button" onclick="openSmartArenaChat('Je, bidhaa ya {{ product.name|escapejs }} inafaa kwa matumizi yapi?', '{{ product.id }}', '{{ product.name|escapejs }}')"
+                        class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 border border-emerald-200/80 transition text-[11px] font-medium cursor-pointer">
+                        💡 Inafaa kwa nini?
+                    </button>
+                    <button type="button" onclick="openSmartArenaChat('Je, bidhaa hii ina warranty na stoo zilizobaki ni ngapi?', '{{ product.id }}', '{{ product.name|escapejs }}')"
+                        class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 border border-emerald-200/80 transition text-[11px] font-medium cursor-pointer">
+                        🛡️ Sifa & Dhamana
+                    </button>
+                    <button type="button" onclick="openSmartArenaChat('Itachukua muda gani kusafirishwa na mchakato wa malipo ukoje?', '{{ product.id }}', '{{ product.name|escapejs }}')"
+                        class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 border border-emerald-200/80 transition text-[11px] font-medium cursor-pointer">
+                        🚚 Usafirishaji & Malipo
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- RELATED PRODUCTS (IF ANY) -->
+    {% if related_products %}
+    <div class="space-y-4">
+        <h2 class="text-xl font-bold text-slate-900">Bidhaa Zinazofanana</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            {% for rel in related_products %}
+            <a href="{% url 'products:product_detail' rel.slug %}" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 hover:border-emerald-300 transition group block">
+                <div class="aspect-square rounded-xl bg-slate-100 overflow-hidden mb-2">
+                    {% if rel.image %}
+                    <img src="{{ rel.image.url }}" alt="{{ rel.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    {% else %}
+                    <div class="w-full h-full flex items-center justify-center text-2xl">🛍️</div>
+                    {% endif %}
+                </div>
+                <h4 class="font-bold text-slate-900 text-xs truncate group-hover:text-emerald-600 transition">{{ rel.name }}</h4>
+                <span class="font-black text-emerald-600 text-xs block mt-1">TZS {{ rel.price }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

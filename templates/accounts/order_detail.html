@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Maelezo ya Oda #{{ order.id }} — Smart Arena{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- BREADCRUMBS -->
+    <nav class="flex items-center gap-2 text-xs text-slate-500 font-medium">
+        <a href="{% url 'core:home' %}" class="hover:text-emerald-600">Nyumbani</a>
+        <span>/</span>
+        <a href="{% url 'accounts:dashboard' %}" class="hover:text-emerald-600">Akaunti</a>
+        <span>/</span>
+        <span class="text-slate-800 font-bold">Oda #{{ order.id }}</span>
+    </nav>
+
+    <!-- ORDER DETAIL CARD -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        
+        <div class="p-6 md:p-8 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Muhtasari wa Oda</span>
+                <h1 class="text-2xl font-black text-slate-900 mt-0.5">Oda #{{ order.id }}</h1>
+                <p class="text-xs text-slate-500 mt-1">Imewekwa tarehe: {{ order.created_at|date:"d M Y, H:i" }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800">
+                    {{ order.get_status_display }}
+                </span>
+                <span class="px-3 py-1.5 rounded-xl text-xs font-bold {% if order.is_paid %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                    {% if order.is_paid %}Imelipwa{% else %}Inasubiri Malipo{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- RECIPIENT INFO -->
+        <div class="p-6 md:p-8 border-b border-slate-100 bg-slate-50/50">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Taarifa za Uwasilishaji</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                    <span class="text-slate-400 block">Jina la Mpokeaji:</span>
+                    <strong class="text-slate-800 text-sm">{{ order.full_name }}</strong>
+                </div>
+                <div>
+                    <span class="text-slate-400 block">Namba ya Simu:</span>
+                    <strong class="text-slate-800 text-sm">{{ order.phone }}</strong>
+                </div>
+                <div class="sm:col-span-2">
+                    <span class="text-slate-400 block">Anwani ya Kupelekewa:</span>
+                    <strong class="text-slate-800 text-sm">{{ order.address }}, {{ order.region }}</strong>
+                </div>
+                <div>
+                    <span class="text-slate-400 block">Njia ya Malipo:</span>
+                    <strong class="text-slate-800 text-sm">{{ order.get_payment_method_display }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- ITEMS BREAKDOWN -->
+        <div class="p-6 md:p-8">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">Bidhaa Zilizonunuliwa</h3>
+            <div class="divide-y divide-slate-100">
+                {% for item in order.items.all %}
+                <div class="py-3.5 flex items-center justify-between text-xs sm:text-sm">
+                    <div>
+                        <h4 class="font-bold text-slate-900">{{ item.product_name }}</h4>
+                        <span class="text-slate-400 text-xs">{{ item.quantity }} × TZS {{ item.unit_price }}</span>
+                    </div>
+                    <span class="font-extrabold text-slate-900">TZS {{ item.subtotal }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-slate-200 flex justify-between items-baseline">
+                <span class="text-sm font-bold text-slate-700">Jumla Kuu:</span>
+                <span class="text-2xl font-black text-emerald-600">TZS {{ order.total_amount }}</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BACK ACTION -->
+    <div>
+        <a href="{% url 'accounts:dashboard' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-emerald-600 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Rudi Kwenye Dashibodi Yako
+        </a>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,395 @@
+<!-- SMART ARENA AI - GLOBAL FLOATING CHAT SESSION WIDGET -->
+
+<!-- 1. FLOATING CHAT TRIGGER BUTTON -->
+<div id="aiFloatingBtnContainer" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40">
+    <button type="button" onclick="toggleSmartArenaChat()" aria-label="Msaidizi wa AI"
+        class="relative flex items-center gap-2.5 py-3 px-4 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-xs shadow-xl shadow-emerald-700/25 ring-4 ring-emerald-500/20 active:scale-95 transition-all cursor-pointer group">
+
+        <!-- Online Pulse Indicator -->
+        <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-slate-900"></span>
+        </span>
+
+        <svg class="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        <span class="tracking-wide">AI Msaidizi</span>
+    </button>
+</div>
+
+<!-- 2. EXPANDABLE CHAT SESSION WINDOW -->
+<div id="aiChatWindow"
+    class="fixed bottom-20 md:bottom-24 right-3 md:right-6 w-[calc(100vw-1.5rem)] sm:w-[400px] h-[540px] max-h-[82vh] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 flex flex-col overflow-hidden transition-all duration-300 origin-bottom-right scale-95 opacity-0 pointer-events-none">
+
+    <!-- CHAT HEADER -->
+    <div
+        class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+            <div
+                class="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center font-black text-white text-base shadow-sm">
+                AI
+                <span
+                    class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-900 rounded-full"></span>
+            </div>
+            <div>
+                <h3 class="text-sm font-black text-white leading-tight flex items-center gap-1.5">
+                    Smart Arena AI
+                    <span
+                        class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        Live
+                    </span>
+                </h3>
+                <span class="text-[11px] text-slate-400">Msaidizi wa Ununuzi & Mazungumzo</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1">
+            <!-- Reset / Clear Chat Button -->
+            <button type="button" onclick="clearSmartArenaChat()" title="Anza Mazungumzo Mapya (Futa historia)"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+            </button>
+            <!-- Close Button -->
+            <button type="button" onclick="toggleSmartArenaChat()" aria-label="Funga Chati"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- PRODUCT CONTEXT PILL (IF VIEWING SPECIFIC PRODUCT) -->
+    <div id="aiProductContextBar"
+        class="hidden bg-emerald-50 border-b border-emerald-100 px-3 py-1.5 flex items-center justify-between text-xs text-emerald-900 shrink-0">
+        <div class="flex items-center gap-1.5 truncate">
+            <span class="font-bold">🛍️ Muktadha:</span>
+            <span id="aiProductContextName" class="truncate font-medium">Bidhaa</span>
+        </div>
+        <button type="button" onclick="removeProductContext()"
+            class="text-emerald-700 hover:text-emerald-950 font-bold ml-2">×</button>
+    </div>
+
+    <!-- CHAT MESSAGES BODY -->
+    <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50 text-xs">
+
+        <!-- INITIAL BOT GREETING -->
+        <div class="flex items-start gap-2.5">
+            <div
+                class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                AI
+            </div>
+            <div
+                class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-slate-800 leading-relaxed max-w-[88%] space-y-2">
+                <p>Habari! 👋 Mimi ni msaidizi wako wa <strong>Smart Arena</strong>.</p>
+                <p>Naweza kukusaidia kuchagua bidhaa bora, kujua sifa na ubora wake, kuelekeza kuhusu njia za malipo
+                    (M-Pesa, Tigo, Airtel au Cash), au kufuatilia oda zako.</p>
+
+                <!-- Quick Chips -->
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+                    <button type="button" onclick="sendQuickPrompt('Pendekeza bidhaa bora zilizopo kwenye duka sasa')"
+                        class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition text-[11px] font-semibold text-left">
+                        💡 Bidhaa bora sasa
+                    </button>
+                    <button type="button" onclick="sendQuickPrompt('Njia za kufanya malipo na usafirishaji zikoje?')"
+                        class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition text-[11px] font-semibold text-left">
+                        💳 Njia za malipo & Usafirishaji
+                    </button>
+                    <button type="button" onclick="sendQuickPrompt('Jinsi ya kuweka oda hatua kwa hatua')"
+                        class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition text-[11px] font-semibold text-left">
+                        📦 Jinsi ya kuweka oda
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TYPING INDICATOR -->
+    <div id="aiTypingIndicator"
+        class="hidden px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500 shrink-0">
+        <div class="flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:0.2s]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:0.4s]"></span>
+        </div>
+        <span class="text-[11px]">Smart Arena AI inaandika jibu...</span>
+    </div>
+
+    <!-- CHAT INPUT FOOTER -->
+    <div class="p-3 bg-white border-t border-slate-200 shrink-0">
+        <form id="aiChatForm" onsubmit="submitSmartArenaChat(event)" class="flex items-center gap-2">
+            <input type="text" id="aiChatInput" placeholder="Uliza swali lolote la ununuzi..." autocomplete="off"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 text-xs text-slate-800 placeholder-slate-400 outline-none transition bg-slate-50 focus:bg-white">
+            <button type="submit" id="aiChatSubmitBtn" title="Tuma Ujumbe"
+                class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-700/20 active:scale-95 transition shrink-0 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT LOGIC FOR MULTI-TURN CHAT SESSION -->
+<script>
+    let activeChatProductId = null;
+    let chatHistoryLoaded = false;
+
+    // Toggle Chat Window
+    function toggleSmartArenaChat() {
+        const chatWin = document.getElementById('aiChatWindow');
+        if (!chatWin) return;
+
+        const isClosed = chatWin.classList.contains('pointer-events-none');
+        if (isClosed) {
+            chatWin.classList.remove('scale-95', 'opacity-0', 'pointer-events-none');
+            chatWin.classList.add('scale-100', 'opacity-100');
+            document.getElementById('aiChatInput').focus();
+
+            // Load history if not loaded yet
+            if (!chatHistoryLoaded) {
+                loadSmartArenaChatHistory();
+            }
+            scrollChatToBottom();
+        } else {
+            chatWin.classList.add('scale-95', 'opacity-0', 'pointer-events-none');
+            chatWin.classList.remove('scale-100', 'opacity-100');
+        }
+    }
+
+    // Open chat and optionally prefill or send question and set product context
+    window.openSmartArenaChat = function (question = '', productId = null, productName = '') {
+        const chatWin = document.getElementById('aiChatWindow');
+        if (chatWin.classList.contains('pointer-events-none')) {
+            toggleSmartArenaChat();
+        }
+
+        if (productId) {
+            activeChatProductId = productId;
+            const bar = document.getElementById('aiProductContextBar');
+            const nameEl = document.getElementById('aiProductContextName');
+            if (bar && nameEl) {
+                nameEl.textContent = productName || 'Bidhaa Maalum';
+                bar.classList.remove('hidden');
+            }
+        }
+
+        if (question) {
+            const input = document.getElementById('aiChatInput');
+            if (input) {
+                input.value = question;
+                submitSmartArenaChat(new Event('submit'));
+            }
+        }
+    };
+
+    function removeProductContext() {
+        activeChatProductId = null;
+        const bar = document.getElementById('aiProductContextBar');
+        if (bar) bar.classList.add('hidden');
+    }
+
+    function scrollChatToBottom() {
+        const msgContainer = document.getElementById('aiChatMessages');
+        if (msgContainer) {
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+        }
+    }
+
+    function appendUserMessage(text) {
+        const msgContainer = document.getElementById('aiChatMessages');
+        const div = document.createElement('div');
+        div.className = 'flex justify-end';
+        div.innerHTML = `
+            <div class="bg-emerald-600 text-white rounded-2xl rounded-tr-none px-4 py-2.5 max-w-[85%] text-xs shadow-sm leading-relaxed">
+                ${escapeHtml(text)}
+            </div>
+        `;
+        msgContainer.appendChild(div);
+        scrollChatToBottom();
+    }
+
+    function appendBotMessage(text) {
+        const msgContainer = document.getElementById('aiChatMessages');
+        const div = document.createElement('div');
+        div.className = 'flex items-start gap-2.5';
+        div.innerHTML = `
+            <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                AI
+            </div>
+            <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-slate-800 leading-relaxed max-w-[88%] whitespace-pre-line text-xs">
+                ${formatBotText(text)}
+            </div>
+        `;
+        msgContainer.appendChild(div);
+        scrollChatToBottom();
+    }
+
+    function escapeHtml(string) {
+        return String(string).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatBotText(text) {
+        // Safe line breaks and bold highlighting
+        let safe = escapeHtml(text);
+        safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        return safe;
+    }
+
+    function sendQuickPrompt(promptText) {
+        const input = document.getElementById('aiChatInput');
+        if (input) {
+            input.value = promptText;
+            submitSmartArenaChat(new Event('submit'));
+        }
+    }
+
+    // Load conversation history on startup
+    async function loadSmartArenaChatHistory() {
+        try {
+            const res = await fetch('/api/ai/history/');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.history && data.history.length > 0) {
+                // Render past turns
+                data.history.forEach(turn => {
+                    if (turn.role === 'user') {
+                        appendUserMessage(turn.text);
+                    } else {
+                        appendBotMessage(turn.text);
+                    }
+                });
+            }
+            chatHistoryLoaded = true;
+            scrollChatToBottom();
+        } catch (e) {
+            console.warn('Could not load AI history:', e);
+        }
+    }
+
+    // Submit new question
+    async function submitSmartArenaChat(e) {
+        if (e && e.preventDefault) e.preventDefault();
+
+        const input = document.getElementById('aiChatInput');
+        const text = input ? input.value.trim() : '';
+        if (!text) return;
+
+        // Clear input field immediately
+        input.value = '';
+
+        // Render user message on screen
+        appendUserMessage(text);
+
+        // Show typing indicator
+        const typing = document.getElementById('aiTypingIndicator');
+        if (typing) typing.classList.remove('hidden');
+        scrollChatToBottom();
+
+        try {
+            // Get CSRF Token from meta tag or cookie
+            const csrfToken = getCsrfToken();
+
+            const payload = {
+                message: text,
+                product_id: activeChatProductId
+            };
+
+            const response = await fetch('/api/ai/chat/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            if (typing) typing.classList.add('hidden');
+
+            if (data.success && data.reply) {
+                appendBotMessage(data.reply);
+            } else {
+                appendBotMessage(data.error || 'Samahani, kulitokea tatizo. Tafadhali jaribu tena.');
+            }
+        } catch (error) {
+            if (typing) typing.classList.add('hidden');
+            appendBotMessage('Samahani, mtandao umekatika au kulikuwa na hitilafu. Tafadhali jaribu tena.');
+        }
+
+        scrollChatToBottom();
+    }
+
+    // Clear active chat session
+    async function clearSmartArenaChat() {
+        if (!confirm('Je, una uhakika unataka kuanza mazungumzo mapya na kufuta historia hii?')) return;
+
+        try {
+            const csrfToken = getCsrfToken();
+            await fetch('/api/ai/chat/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ action: 'clear' })
+            });
+
+            // Reset UI
+            const msgContainer = document.getElementById('aiChatMessages');
+            msgContainer.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                        AI
+                    </div>
+                    <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-slate-800 leading-relaxed max-w-[88%] space-y-2">
+                        <p>Mazungumzo mapya yameanza! ✨ Mimi ni msaidizi wako wa <strong>Smart Arena</strong>. Una swali gani?</p>
+                        <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+                            <button type="button" onclick="sendQuickPrompt('Pendekeza bidhaa bora zilizopo kwenye duka sasa')"
+                                class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition text-[11px] font-semibold text-left">
+                                💡 Bidhaa bora sasa
+                            </button>
+                            <button type="button" onclick="sendQuickPrompt('Njia za kufanya malipo na usafirishaji zikoje?')"
+                                class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition text-[11px] font-semibold text-left">
+                                💳 Njia za malipo & Usafirishaji
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            removeProductContext();
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    // Helper to get CSRF token from meta tag or cookie
+    function getCsrfToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta && meta.content) return meta.content;
+        return getCookie('csrftoken') || '';
+    }
+
+    // Helper to get CSRF token from cookie
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>

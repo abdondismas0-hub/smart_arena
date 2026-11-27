@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Oda Imepokelewa #{{ order.id }} — Smart Arena{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+
+    <!-- SUCCESS HERO CARD -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 text-center mb-6">
+        <div
+            class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 ring-8 ring-emerald-50">
+            <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+            Umefanikiwa Kikamilifu
+        </span>
+        <h1 class="text-2xl md:text-3xl font-black text-slate-900 mt-2">
+            Asante Sana! Oda Yako Imepokelewa
+        </h1>
+        <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">
+            Namba yako ya oda ni <strong class="text-slate-900">#{{ order.id }}</strong>. Timu yetu inaanza kuandaa
+            bidhaa zako sasa hivi.
+        </p>
+
+        <!-- STATUS PILLS -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
+            <span
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                Hali: {{ order.get_status_display }}
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold 
+                {% if order.is_paid %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                <span
+                    class="w-2 h-2 rounded-full {% if order.is_paid %}bg-emerald-500{% else %}bg-amber-500{% endif %}"></span>
+                Malipo: {% if order.is_paid %}Imelipwa na Kuthibitishwa{% else %}Inasubiri Uhakiki wa Admin{% endif %}
+            </span>
+        </div>
+    </div>
+
+    <!-- ORDER DETAILS CARD -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
+        <div class="p-6 border-b border-slate-100">
+            <h2 class="text-base font-extrabold text-slate-900">Maelezo ya Mpokeaji na Usafirishaji</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 text-xs">
+                <div>
+                    <span class="text-slate-400 block">Jina la Mpokeaji:</span>
+                    <strong class="text-slate-800 text-sm">{{ order.full_name }}</strong>
+                </div>
+                <div>
+                    <span class="text-slate-400 block">Namba ya Simu:</span>
+                    <strong class="text-slate-800 text-sm">{{ order.phone }}</strong>
+                </div>
+                <div class="sm:col-span-2">
+                    <span class="text-slate-400 block">Eneo / Anwani:</span>
+                    <strong class="text-slate-800 text-sm">{{ order.address }}, {{ order.region }}</strong>
+                </div>
+                {% if order.transaction_code %}
+                <div class="sm:col-span-2">
+                    <span class="text-slate-400 block">Kumbukumbu ya Muamala:</span>
+                    <strong class="text-slate-800 text-sm font-mono">{{ order.transaction_code }}</strong>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ITEMS BREAKDOWN TABLE -->
+        <div class="p-6">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Bidhaa Zilizomo</h3>
+            <div class="divide-y divide-slate-100">
+                {% for item in order.items.all %}
+                <div class="py-3 flex items-center justify-between text-xs sm:text-sm">
+                    <div>
+                        <h4 class="font-bold text-slate-900">{{ item.product_name }}</h4>
+                        <span class="text-slate-400 text-xs">{{ item.quantity }} × TZS {{ item.unit_price }}</span>
+                    </div>
+                    <span class="font-extrabold text-slate-900">TZS {{ item.subtotal }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-slate-200 flex justify-between items-baseline">
+                <span class="text-sm font-bold text-slate-700">Jumla Kuu ya Oda:</span>
+                <span class="text-2xl font-black text-emerald-600">TZS {{ order.total_amount }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="flex flex-col sm:flex-row gap-3">
+        <a href="{% url 'products:product_list' %}"
+            class="flex-1 py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm text-center transition">
+            Vinjari Bidhaa Nyingine
+        </a>
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'accounts:dashboard' %}"
+            class="flex-1 py-3 px-5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm text-center transition">
+            Ona Kwenye Dashibodi Yako
+        </a>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

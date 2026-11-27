@@ -1,0 +1,39 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Database
+*.sqlite3
+db.sqlite3
+
+# Media & Static collection
+media/
+staticfiles/
+local_settings.py
+*.log
+
+
+# Virtual Environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+#python cache and build files
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info
+dist/
+build/
