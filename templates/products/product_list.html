@@ -42,10 +42,12 @@
         {% for product in products %}
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md hover:border-emerald-200 transition-all duration-200 flex flex-col group">
             
-            <!-- IMAGE -->
-            <a href="{% url 'products:product_detail' product.slug %}" class="block relative aspect-square bg-slate-100 overflow-hidden">
+            <!-- ADAPTIVE IMAGE FRAME -->
+            <a href="{% url 'products:product_detail' product.slug %}" class="block relative aspect-square bg-slate-100 overflow-hidden flex items-center justify-center">
                 {% if product.image %}
-                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                <!-- Ambient glow so image fills frame edge-to-edge -->
+                <div class="absolute inset-0 bg-cover bg-center filter blur-lg opacity-25 scale-110" style="background-image: url('{{ product.image.url }}');"></div>
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="relative z-10 w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-300" loading="lazy">
                 {% else %}
                 <div class="w-full h-full flex items-center justify-center text-4xl text-slate-300">
                     🛍️
@@ -53,7 +55,7 @@
                 {% endif %}
 
                 <!-- STOCK BADGE -->
-                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider backdrop-blur-md shadow-sm
+                <span class="absolute top-2.5 left-2.5 z-20 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider backdrop-blur-md shadow-sm
                     {% if product.stock > 0 %}bg-emerald-500/90 text-white{% else %}bg-rose-500/90 text-white{% endif %}">
                     {% if product.stock > 0 %}Ipo Stoo ({{ product.stock }}){% else %}Imeisha{% endif %}
                 </span>

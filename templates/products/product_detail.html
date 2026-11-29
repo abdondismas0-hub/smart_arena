@@ -3,7 +3,7 @@
 {% block title %}{{ product.name }} — Smart Arena{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto space-y-10">
+<div class="max-w-6xl xl:max-w-7xl mx-auto space-y-10">
 
     <!-- BREADCRUMBS -->
     <nav class="flex items-center gap-2 text-xs text-slate-500 font-medium">
@@ -17,30 +17,67 @@
     </nav>
 
     <!-- PRODUCT SHOWCASE (2 COLUMNS) -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+    <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6 md:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
 
-        <!-- LEFT: PRODUCT IMAGE -->
-        <div class="rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden aspect-square flex items-center justify-center relative">
-            {% if product.image %}
-            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
-            {% else %}
-            <span class="text-7xl text-slate-300">🛍️</span>
-            {% endif %}
+        <!-- LEFT: ADAPTIVE PRODUCT IMAGE SHOWCASE -->
+        <div class="space-y-3">
+            <div id="productImageFrame" class="relative w-full rounded-2xl md:rounded-3xl bg-slate-100/90 border border-slate-200/80 overflow-hidden group flex items-center justify-center min-h-[280px] sm:min-h-[360px] md:min-h-[440px] lg:min-h-[500px] aspect-square transition-all shadow-inner">
+                {% if product.image %}
+                <!-- Ambient backdrop: inajaza frame yote kwa rangi halisi za picha bila kukata wala kuacha nafasi tupu -->
+                <div id="ambientBackdrop" class="absolute inset-0 bg-cover bg-center filter blur-2xl opacity-35 scale-125 transform transition-transform duration-500"
+                     style="background-image: url('{{ product.image.url }}');"></div>
 
-            <!-- STOCK BADGE OVERLAY -->
-            <div class="absolute top-3 left-3">
-                {% if product.in_stock %}
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-600/90 backdrop-blur-md text-white shadow-sm">
-                    <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-                    Zimebaki {{ product.stock }}
-                </span>
+                <!-- Picha Halisi: inaenea na kutoshea bila kukatwa (adaptive) na uwezo wa kubadilisha iwe Cover au Contain -->
+                <img id="mainProductImg" src="{{ product.image.url }}" alt="{{ product.name }}"
+                     class="relative z-10 w-full h-full object-contain p-2 sm:p-4 md:p-6 transition-all duration-300 group-hover:scale-105 select-none"
+                     loading="eager">
+
+                <!-- Control Buttons (Jaza Frame & Kuza Picha) -->
+                <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+                    <!-- FIT TOGGLE BUTTON -->
+                    <button type="button" id="toggleFitBtn" onclick="toggleImageFit()" title="Badilisha jinsi picha inavyoenea (Jaza / Enea)"
+                        class="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-700 shadow-md backdrop-blur-md text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border border-slate-200/60 active:scale-95">
+                        <svg id="fitIcon" class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                        </svg>
+                        <span id="fitText" class="text-[11px]">Jaza Frame</span>
+                    </button>
+
+                    <!-- FULLSCREEN PREVIEW BUTTON -->
+                    <button type="button" onclick="openImageModal('{{ product.image.url }}', '{{ product.name|escapejs }}')" title="Tazama picha kubwa"
+                        class="p-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-700 shadow-md backdrop-blur-md transition cursor-pointer border border-slate-200/60 active:scale-95">
+                        <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- STOCK BADGE OVERLAY -->
+                <div class="absolute top-3 left-3 z-20">
+                    {% if product.in_stock %}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-600/90 backdrop-blur-md text-white shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                        Zimebaki {{ product.stock }}
+                    </span>
+                    {% else %}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-600/90 backdrop-blur-md text-white shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-white"></span>
+                        Imeisha Stoo
+                    </span>
+                    {% endif %}
+                </div>
                 {% else %}
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-600/90 backdrop-blur-md text-white shadow-sm">
-                    <span class="w-2 h-2 rounded-full bg-white"></span>
-                    Imeisha Stoo
-                </span>
+                <div class="flex flex-col items-center justify-center text-slate-300 p-8">
+                    <span class="text-7xl">🛍️</span>
+                    <span class="text-xs text-slate-400 mt-2 font-medium">Hakuna Picha ya Bidhaa</span>
+                </div>
                 {% endif %}
             </div>
+
+            <p class="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1">
+                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Picha inajaza frame kikamilifu kutoka kwenye simu hadi kioo kikubwa. Bofya <strong>"Jaza Frame"</strong> kugeuza mwonekano.
+            </p>
         </div>
 
         <!-- RIGHT: PRODUCT DETAILS & ACTIONS -->
@@ -171,5 +208,57 @@
     </div>
     {% endif %}
 
+    <!-- FULLSCREEN IMAGE LIGHTBOX MODAL -->
+    <div id="imageLightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-4xl flex items-center justify-between text-white pb-3">
+            <h3 id="lightboxTitle" class="text-sm font-bold truncate"></h3>
+            <button type="button" onclick="closeImageModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="relative max-w-4xl max-h-[85vh] w-full flex items-center justify-center overflow-hidden rounded-2xl bg-black/40 p-2" onclick="closeImageModal()">
+            <img id="lightboxImg" src="" alt="Product Full View" class="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl">
+        </div>
+    </div>
+
 </div>
+
+<script>
+let isCoverMode = false;
+function toggleImageFit() {
+    const img = document.getElementById('mainProductImg');
+    const text = document.getElementById('fitText');
+    const backdrop = document.getElementById('ambientBackdrop');
+    if (!img) return;
+
+    isCoverMode = !isCoverMode;
+    if (isCoverMode) {
+        img.classList.remove('object-contain', 'p-2', 'sm:p-4', 'md:p-6');
+        img.classList.add('object-cover', 'p-0');
+        if (text) text.textContent = 'Ona Yote';
+        if (backdrop) backdrop.classList.add('hidden');
+    } else {
+        img.classList.remove('object-cover', 'p-0');
+        img.classList.add('object-contain', 'p-2', 'sm:p-4', 'md:p-6');
+        if (text) text.textContent = 'Jaza Frame';
+        if (backdrop) backdrop.classList.remove('hidden');
+    }
+}
+
+function openImageModal(imgUrl, title) {
+    const modal = document.getElementById('imageLightboxModal');
+    const modalImg = document.getElementById('lightboxImg');
+    const modalTitle = document.getElementById('lightboxTitle');
+    if (modal && modalImg) {
+        modalImg.src = imgUrl;
+        if (modalTitle) modalTitle.textContent = title || '';
+        modal.classList.remove('hidden');
+    }
+}
+
+function closeImageModal() {
+    const modal = document.getElementById('imageLightboxModal');
+    if (modal) modal.classList.add('hidden');
+}
+</script>
 {% endblock %}
