@@ -182,8 +182,7 @@
                                 class="w-7 h-7 rounded-full bg-slate-700 text-emerald-400 flex items-center justify-center font-bold text-xs uppercase">
                                 {{ request.user.get_full_name|default:request.user.username|slice:":1" }}
                             </div>
-                            <span class="max-w-[140px] truncate">{{
-                                request.user.get_full_name|default:request.user.username }}</span>
+                            <span class="max-w-[140px] truncate">{{ request.user.get_full_name|default:request.user.username }}</span>
                         </a>
                         <form action="{% url 'accounts:logout' %}" method="post" class="inline">
                             {% csrf_token %}
