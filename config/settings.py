@@ -152,10 +152,34 @@ STATICFILES_DIRS = [_static_dir] if _static_dir.exists() else []
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Cloudinary & Media Storage Configuration
-CLOUDINARY_CLOUD_NAME = os.environ.get('CLOUDINARY_CLOUD_NAME', '').strip()
-CLOUDINARY_API_KEY = os.environ.get('CLOUDINARY_API_KEY', '').strip()
-CLOUDINARY_API_SECRET = os.environ.get('CLOUDINARY_API_SECRET', '').strip()
-CLOUDINARY_URL = os.environ.get('CLOUDINARY_URL', '').strip()
+def _clean_env(name):
+    val = os.environ.get(name, '').strip()
+    if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+        val = val[1:-1].strip()
+    return val
+
+
+CLOUDINARY_CLOUD_NAME = _clean_env('CLOUDINARY_CLOUD_NAME') or _clean_env('CLOUDINARY_NAME') or _clean_env('CLOUD_NAME')
+CLOUDINARY_API_KEY = _clean_env('CLOUDINARY_API_KEY') or _clean_env('API_KEY')
+CLOUDINARY_API_SECRET = _clean_env('CLOUDINARY_API_SECRET') or _clean_env('API_SECRET')
+CLOUDINARY_URL = _clean_env('CLOUDINARY_URL')
+CLOUDINARY_CONFIG_ERROR = None
+
+if CLOUDINARY_URL.startswith('CLOUDINARY_URL='):
+    CLOUDINARY_URL = CLOUDINARY_URL[len('CLOUDINARY_URL='):].strip()
+
+if CLOUDINARY_URL:
+    if CLOUDINARY_URL.startswith('cloudinary://'):
+        os.environ['CLOUDINARY_URL'] = CLOUDINARY_URL
+    else:
+        CLOUDINARY_CONFIG_ERROR = "CLOUDINARY_URL lazima ianze na 'cloudinary://'"
+        os.environ.pop('CLOUDINARY_URL', None)
+        CLOUDINARY_URL = ''
+
+if CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET:
+    os.environ.setdefault('CLOUDINARY_CLOUD_NAME', CLOUDINARY_CLOUD_NAME)
+    os.environ.setdefault('CLOUDINARY_API_KEY', CLOUDINARY_API_KEY)
+    os.environ.setdefault('CLOUDINARY_API_SECRET', CLOUDINARY_API_SECRET)
 
 USE_CLOUDINARY = bool(
     CLOUDINARY_URL
