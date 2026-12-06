@@ -30,8 +30,14 @@ class ProductAdmin(admin.ModelAdmin):
         else:
             config_err = getattr(settings, "CLOUDINARY_CONFIG_ERROR", None)
             extra = f" Sababu: {config_err}." if config_err else ""
+            status_parts = [
+                f"CLOUD_NAME={'IPO' if getattr(settings, 'CLOUDINARY_CLOUD_NAME', '') else 'HAIPO'}",
+                f"API_KEY={'IPO' if getattr(settings, 'CLOUDINARY_API_KEY', '') else 'HAIPO'}",
+                f"API_SECRET={'IPO' if getattr(settings, 'CLOUDINARY_API_SECRET', '') else 'HAIPO'}",
+                f"CLOUDINARY_URL={'IPO' if getattr(settings, 'CLOUDINARY_URL', '') else 'HAIPO'}",
+            ]
             messages.warning(
                 request,
-                f"Cloudinary HAIJAUNGANISHWA (picha zinahifadhiwa kwenye diski ya muda na zitapotea seva ikijizima).{extra} Weka CLOUDINARY_URL au (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) kwenye Render Environment Variables.",
+                f"Cloudinary HAIJAUNGANISHWA ({', '.join(status_parts)}).{extra} Weka CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, na CLOUDINARY_API_SECRET (au CLOUDINARY_URL) kwenye Render Web Service -> Environment.",
             )
         return super().changelist_view(request, extra_context=extra_context)

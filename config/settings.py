@@ -152,16 +152,22 @@ STATICFILES_DIRS = [_static_dir] if _static_dir.exists() else []
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Cloudinary & Media Storage Configuration
-def _clean_env(name):
-    val = os.environ.get(name, '').strip()
-    if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
-        val = val[1:-1].strip()
-    return val
+_ENV_NORM = {k.strip().upper(): v for k, v in os.environ.items()}
 
 
-CLOUDINARY_CLOUD_NAME = _clean_env('CLOUDINARY_CLOUD_NAME') or _clean_env('CLOUDINARY_NAME') or _clean_env('CLOUD_NAME')
-CLOUDINARY_API_KEY = _clean_env('CLOUDINARY_API_KEY') or _clean_env('API_KEY')
-CLOUDINARY_API_SECRET = _clean_env('CLOUDINARY_API_SECRET') or _clean_env('API_SECRET')
+def _clean_env(*names):
+    for name in names:
+        val = _ENV_NORM.get(name.upper(), '').strip()
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+            val = val[1:-1].strip()
+        if val:
+            return val
+    return ''
+
+
+CLOUDINARY_CLOUD_NAME = _clean_env('CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_NAME', 'CLOUD_NAME', 'CLOUDINARY_CLOUD')
+CLOUDINARY_API_KEY = _clean_env('CLOUDINARY_API_KEY', 'CLOUDINARY_KEY', 'API_KEY')
+CLOUDINARY_API_SECRET = _clean_env('CLOUDINARY_API_SECRET', 'CLOUDINARY_SECRET', 'CLOUDINARY_SECRET_KEY', 'API_SECRET', 'API_SECRET_KEY')
 CLOUDINARY_URL = _clean_env('CLOUDINARY_URL')
 CLOUDINARY_CONFIG_ERROR = None
 
@@ -169,7 +175,11 @@ if CLOUDINARY_URL.startswith('CLOUDINARY_URL='):
     CLOUDINARY_URL = CLOUDINARY_URL[len('CLOUDINARY_URL='):].strip()
 
 if CLOUDINARY_URL:
-    if CLOUDINARY_URL.startswith('cloudinary://'):
+    if '<' in CLOUDINARY_URL or '>' in CLOUDINARY_URL:
+        CLOUDINARY_CONFIG_ERROR = "CLOUDINARY_URL bado ina alama za < >. Ondoa <your_api_key> na <your_api_secret> uweke funguo halisi."
+        os.environ.pop('CLOUDINARY_URL', None)
+        CLOUDINARY_URL = ''
+    elif CLOUDINARY_URL.startswith('cloudinary://'):
         os.environ['CLOUDINARY_URL'] = CLOUDINARY_URL
     else:
         CLOUDINARY_CONFIG_ERROR = "CLOUDINARY_URL lazima ianze na 'cloudinary://'"
