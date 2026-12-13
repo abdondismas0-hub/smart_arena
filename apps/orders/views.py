@@ -6,9 +6,9 @@ from django.views.decorators.http import require_POST
 
 from apps.cart.cart import Cart
 from apps.products.models import Product
-from .forms import OrderCreateForm
-from .models import Order, OrderItem
-from .services import mark_order_paid
+from .forms import OrderCreateForm, ShippingRequestForm
+from .models import Order, OrderItem, ShippingCompany, ShippingRequest, ShippingSetting
+from .services import build_whatsapp_url, get_store_whatsapp_config, mark_order_paid
 
 
 def _can_access_order(request, order):
@@ -151,3 +151,103 @@ def order_created(request, order_id):
         return redirect("core:home")
 
     return render(request, "orders/order_created.html", {"order": order})
+
+
+def _can_access_shipping_request(request, shipping_req):
+    user = getattr(request, "user", None)
+    is_owner = user and user.is_authenticated and (
+        shipping_req.user_id == user.id or user.is_staff
+    )
+    is_session_req = request.session.get("last_shipping_request_id") == shipping_req.id
+    return is_owner or is_session_req
+
+
+def shipping_request_view(request):
+    shipping_setting = ShippingSetting.get_solo()
+    active_companies = ShippingCompany.objects.filter(is_active=True)
+    is_service_active = bool(shipping_setting.is_shipping_available and active_companies.exists())
+
+    linked_order = None
+    order_id_param = request.POST.get("order_id") or request.GET.get("order")
+    if order_id_param and str(order_id_param).isdigit():
+        candidate = Order.objects.filter(id=int(order_id_param)).first()
+        if candidate and _can_access_order(request, candidate):
+            linked_order = candidate
+
+    if request.method == "POST":
+        if not is_service_active:
+            messages.warning(
+                request,
+                "Samahani, huduma ya kuchagua makampuni ya usafirishaji haipo kwa sasa.",
+            )
+            return redirect("orders:shipping")
+
+        form = ShippingRequestForm(request.POST)
+        if form.is_valid():
+            shipping_req = form.save(commit=False)
+            if request.user.is_authenticated:
+                shipping_req.user = request.user
+            if linked_order:
+                shipping_req.order = linked_order
+                if not shipping_req.order_reference:
+                    shipping_req.order_reference = f"Oda #{linked_order.id}"
+            shipping_req.save()
+
+            request.session["last_shipping_request_id"] = shipping_req.id
+            request.session[f"auto_wa_ship_{shipping_req.id}"] = True
+            request.session.modified = True
+            messages.success(
+                request,
+                f"Ombi la usafirishaji #SHIP-{shipping_req.id} limehifadhiwa! Bofya kutuma taarifa WhatsApp kwa mrejesho wa haraka.",
+            )
+            return redirect("orders:shipping_sent", request_id=shipping_req.id)
+    else:
+        initial_data = {}
+        first_company = active_companies.first()
+        if first_company:
+            initial_data["shipping_company"] = first_company
+        if linked_order:
+            initial_data["customer_name"] = linked_order.full_name
+            initial_data["customer_phone"] = linked_order.phone
+            initial_data["destination_region"] = linked_order.region
+            initial_data["destination_address"] = linked_order.address
+            initial_data["order_reference"] = f"Oda #{linked_order.id}"
+        elif request.user.is_authenticated:
+            initial_data["customer_name"] = request.user.get_full_name() or request.user.username
+            if getattr(request.user, "phone", ""):
+                initial_data["customer_phone"] = request.user.phone
+        form = ShippingRequestForm(initial=initial_data)
+
+    context = {
+        "shipping_setting": shipping_setting,
+        "active_companies": active_companies,
+        "is_service_active": is_service_active,
+        "linked_order": linked_order,
+        "form": form,
+    }
+    return render(request, "orders/shipping.html", context)
+
+
+def shipping_request_sent(request, request_id):
+    shipping_req = get_object_or_404(
+        ShippingRequest.objects.select_related("shipping_company", "order"),
+        id=request_id,
+    )
+
+    if not _can_access_shipping_request(request, shipping_req):
+        messages.error(request, "Huna ruhusa ya kufungua kumbukumbu hii ya usafirishaji.")
+        return redirect("orders:shipping")
+
+    wa_config = get_store_whatsapp_config()
+    target_phone = shipping_req.shipping_company.whatsapp_number or wa_config["number"]
+    wa_message = shipping_req.build_whatsapp_message()
+    whatsapp_url = build_whatsapp_url(target_phone, wa_message)
+    auto_open_whatsapp = bool(request.session.pop(f"auto_wa_ship_{shipping_req.id}", False))
+
+    context = {
+        "shipping_req": shipping_req,
+        "whatsapp_url": whatsapp_url,
+        "wa_message": wa_message,
+        "auto_open_whatsapp": auto_open_whatsapp,
+    }
+    return render(request, "orders/shipping_sent.html", context)

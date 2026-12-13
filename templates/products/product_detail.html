@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block title %}{{ product.name }} — Smart Arena{% endblock %}
 
@@ -11,43 +12,53 @@
         <span>/</span>
         <a href="{% url 'products:product_list' %}" class="hover:text-emerald-600 transition">Bidhaa</a>
         <span>/</span>
-        <a href="{% url 'products:product_by_category' product.category.slug %}" class="hover:text-emerald-600 transition">{{ product.category.name }}</a>
+        <a href="{% url 'products:product_by_category' product.category.slug %}"
+            class="hover:text-emerald-600 transition">{{ product.category.name }}</a>
         <span>/</span>
         <span class="text-slate-800 font-bold truncate max-w-[200px]">{{ product.name }}</span>
     </nav>
 
     <!-- PRODUCT SHOWCASE (2 COLUMNS) -->
-    <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6 md:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
+    <div
+        class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6 md:p-8 lg:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
 
         <!-- LEFT: ADAPTIVE PRODUCT IMAGE SHOWCASE -->
         <div class="space-y-3">
-            <div id="productImageFrame" class="relative w-full rounded-2xl md:rounded-3xl bg-slate-100/90 border border-slate-200/80 overflow-hidden group flex items-center justify-center min-h-[280px] sm:min-h-[360px] md:min-h-[440px] lg:min-h-[500px] aspect-square transition-all shadow-inner">
+            <div id="productImageFrame"
+                class="relative w-full rounded-2xl md:rounded-3xl bg-slate-100/90 border border-slate-200/80 overflow-hidden group flex items-center justify-center min-h-[280px] sm:min-h-[360px] md:min-h-[440px] lg:min-h-[500px] aspect-square transition-all shadow-inner">
                 {% if product.image %}
                 <!-- Ambient backdrop: inajaza frame yote kwa rangi halisi za picha bila kukata wala kuacha nafasi tupu -->
-                <div id="ambientBackdrop" class="absolute inset-0 bg-cover bg-center filter blur-2xl opacity-35 scale-125 transform transition-transform duration-500"
-                     style="background-image: url('{{ product.image.url }}');"></div>
+                <div id="ambientBackdrop"
+                    class="absolute inset-0 bg-cover bg-center filter blur-2xl opacity-35 scale-125 transform transition-transform duration-500"
+                    style="background-image: url('{{ product.image.url }}');"></div>
 
                 <!-- Picha Halisi: inaenea na kutoshea bila kukatwa (adaptive) na uwezo wa kubadilisha iwe Cover au Contain -->
                 <img id="mainProductImg" src="{{ product.image.url }}" alt="{{ product.name }}"
-                     class="relative z-10 w-full h-full object-contain p-2 sm:p-4 md:p-6 transition-all duration-300 group-hover:scale-105 select-none"
-                     loading="eager">
+                    class="relative z-10 w-full h-full object-contain p-2 sm:p-4 md:p-6 transition-all duration-300 group-hover:scale-105 select-none"
+                    loading="eager">
 
                 <!-- Control Buttons (Jaza Frame & Kuza Picha) -->
                 <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5">
                     <!-- FIT TOGGLE BUTTON -->
-                    <button type="button" id="toggleFitBtn" onclick="toggleImageFit()" title="Badilisha jinsi picha inavyoenea (Jaza / Enea)"
+                    <button type="button" id="toggleFitBtn" onclick="toggleImageFit()"
+                        title="Badilisha jinsi picha inavyoenea (Jaza / Enea)"
                         class="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-700 shadow-md backdrop-blur-md text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border border-slate-200/60 active:scale-95">
-                        <svg id="fitIcon" class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                        <svg id="fitIcon" class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                         </svg>
                         <span id="fitText" class="text-[11px]">Jaza Frame</span>
                     </button>
 
                     <!-- FULLSCREEN PREVIEW BUTTON -->
-                    <button type="button" onclick="openImageModal('{{ product.image.url }}', '{{ product.name|escapejs }}')" title="Tazama picha kubwa"
+                    <button type="button"
+                        onclick="openImageModal('{{ product.image.url }}', '{{ product.name|escapejs }}')"
+                        title="Tazama picha kubwa"
                         class="p-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-700 shadow-md backdrop-blur-md transition cursor-pointer border border-slate-200/60 active:scale-95">
                         <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
                         </svg>
                     </button>
                 </div>
@@ -55,12 +66,14 @@
                 <!-- STOCK BADGE OVERLAY -->
                 <div class="absolute top-3 left-3 z-20">
                     {% if product.in_stock %}
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-600/90 backdrop-blur-md text-white shadow-sm">
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-600/90 backdrop-blur-md text-white shadow-sm">
                         <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                         Zimebaki {{ product.stock }}
                     </span>
                     {% else %}
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-600/90 backdrop-blur-md text-white shadow-sm">
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-600/90 backdrop-blur-md text-white shadow-sm">
                         <span class="w-2 h-2 rounded-full bg-white"></span>
                         Imeisha Stoo
                     </span>
@@ -75,15 +88,20 @@
             </div>
 
             <p class="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1">
-                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                Picha inajaza frame kikamilifu kutoka kwenye simu hadi kioo kikubwa. Bofya <strong>"Jaza Frame"</strong> kugeuza mwonekano.
+                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Picha inajaza frame kikamilifu kutoka kwenye simu hadi kioo kikubwa. Bofya <strong>"Jaza Frame"</strong>
+                kugeuza mwonekano.
             </p>
         </div>
 
         <!-- RIGHT: PRODUCT DETAILS & ACTIONS -->
         <div class="space-y-6">
             <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">
+                <span
+                    class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">
                     {{ product.category.name }}
                 </span>
                 <h1 class="text-2xl md:text-3xl font-black text-slate-900 mt-2 leading-tight">
@@ -94,8 +112,10 @@
             <!-- PRICE CARD -->
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex items-baseline justify-between">
                 <div>
-                    <span class="text-[11px] uppercase font-bold tracking-wider text-slate-400 block -mb-0.5">Bei ya Bidhaa</span>
-                    <span class="text-3xl font-black text-emerald-600">TZS {{ product.price }}</span>
+                    <span class="text-[11px] uppercase font-bold tracking-wider text-slate-400 block -mb-0.5">Bei ya
+                        Bidhaa</span>
+                    <span class="text-3xl font-black text-emerald-600">TZS {{ product.price|floatformat:"-2"|intcomma
+                        }}</span>
                 </div>
                 <div class="text-right text-xs text-slate-500">
                     <span class="text-emerald-600 font-semibold">✓ Usafirishaji wa Haraka</span>
@@ -113,33 +133,40 @@
             <!-- ACTION BUTTONS: ADD TO CART & NUNUA SASA -->
             {% if product.in_stock %}
             <div class="pt-4 border-t border-slate-100 space-y-3">
-                <form action="{% url 'cart:cart_add' product.id %}" method="post" id="productActionForm" class="space-y-3">
+                <form action="{% url 'cart:cart_add' product.id %}" method="post" id="productActionForm"
+                    class="space-y-3">
                     {% csrf_token %}
                     <input type="hidden" name="next" id="cartNextInput" value="{% url 'cart:cart_detail' %}">
 
                     <div class="flex items-center gap-3">
-                        <label for="id_quantity" class="text-xs font-bold uppercase tracking-wider text-slate-700">Idadi:</label>
-                        <input id="id_quantity" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}"
+                        <label for="id_quantity"
+                            class="text-xs font-bold uppercase tracking-wider text-slate-700">Idadi:</label>
+                        <input id="id_quantity" type="number" name="quantity" value="1" min="1"
+                            max="{{ product.stock }}"
                             class="w-20 px-3 py-2 rounded-xl border border-slate-300 text-center font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         <span class="text-xs text-slate-400">(Kiwango cha juu: {{ product.stock }})</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <!-- 1. WEKA KWENYE KIKAPU (ADD TO CART) -->
-                        <button type="submit" onclick="document.getElementById('cartNextInput').value='{% url 'cart:cart_detail' %}'"
+                        <button type="submit"
+                            onclick="document.getElementById('cartNextInput').value='{% url 'cart:cart_detail' %}'"
                             class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
                             <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
                             <span>Weka Kikapuni</span>
                         </button>
 
                         <!-- 2. NUNUA SASA (BUY NOW - INSTANT CHECKOUT) -->
-                        <button type="submit" onclick="document.getElementById('cartNextInput').value='{% url 'orders:order_create' %}'"
+                        <button type="submit"
+                            onclick="document.getElementById('cartNextInput').value='{% url 'orders:order_create' %}'"
                             class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-emerald-700/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
                             <span>Nunua Sasa</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                    d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
                         </button>
                     </div>
@@ -155,27 +182,32 @@
             <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                        <div
+                            class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
                             AI
                         </div>
                         <h4 class="text-xs font-extrabold text-slate-900">Una Swali Kuhusu Bidhaa Hii?</h4>
                     </div>
-                    <button type="button" onclick="openSmartArenaChat('', '{{ product.id }}', '{{ product.name|escapejs }}')"
+                    <button type="button"
+                        onclick="openSmartArenaChat('', '{{ product.id }}', '{{ product.name|escapejs }}')"
                         class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline cursor-pointer">
                         Fungua Chati &rarr;
                     </button>
                 </div>
 
                 <div class="flex flex-wrap gap-1.5 pt-1">
-                    <button type="button" onclick="openSmartArenaChat('Je, bidhaa ya {{ product.name|escapejs }} inafaa kwa matumizi yapi?', '{{ product.id }}', '{{ product.name|escapejs }}')"
+                    <button type="button"
+                        onclick="openSmartArenaChat('Je, bidhaa ya {{ product.name|escapejs }} inafaa kwa matumizi yapi?', '{{ product.id }}', '{{ product.name|escapejs }}')"
                         class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 border border-emerald-200/80 transition text-[11px] font-medium cursor-pointer">
                         💡 Inafaa kwa nini?
                     </button>
-                    <button type="button" onclick="openSmartArenaChat('Je, bidhaa hii ina warranty na stoo zilizobaki ni ngapi?', '{{ product.id }}', '{{ product.name|escapejs }}')"
+                    <button type="button"
+                        onclick="openSmartArenaChat('Je, bidhaa hii ina warranty na stoo zilizobaki ni ngapi?', '{{ product.id }}', '{{ product.name|escapejs }}')"
                         class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 border border-emerald-200/80 transition text-[11px] font-medium cursor-pointer">
                         🛡️ Sifa & Dhamana
                     </button>
-                    <button type="button" onclick="openSmartArenaChat('Itachukua muda gani kusafirishwa na mchakato wa malipo ukoje?', '{{ product.id }}', '{{ product.name|escapejs }}')"
+                    <button type="button"
+                        onclick="openSmartArenaChat('Itachukua muda gani kusafirishwa na mchakato wa malipo ukoje?', '{{ product.id }}', '{{ product.name|escapejs }}')"
                         class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 border border-emerald-200/80 transition text-[11px] font-medium cursor-pointer">
                         🚚 Usafirishaji & Malipo
                     </button>
@@ -192,16 +224,20 @@
         <h2 class="text-xl font-bold text-slate-900">Bidhaa Zinazofanana</h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {% for rel in related_products %}
-            <a href="{% url 'products:product_detail' rel.slug %}" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 hover:border-emerald-300 transition group block">
+            <a href="{% url 'products:product_detail' rel.slug %}"
+                class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 hover:border-emerald-300 transition group block">
                 <div class="aspect-square rounded-xl bg-slate-100 overflow-hidden mb-2">
                     {% if rel.image %}
-                    <img src="{{ rel.image.url }}" alt="{{ rel.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    <img src="{{ rel.image.url }}" alt="{{ rel.name }}"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform">
                     {% else %}
                     <div class="w-full h-full flex items-center justify-center text-2xl">🛍️</div>
                     {% endif %}
                 </div>
-                <h4 class="font-bold text-slate-900 text-xs truncate group-hover:text-emerald-600 transition">{{ rel.name }}</h4>
-                <span class="font-black text-emerald-600 text-xs block mt-1">TZS {{ rel.price }}</span>
+                <h4 class="font-bold text-slate-900 text-xs truncate group-hover:text-emerald-600 transition">{{
+                    rel.name }}</h4>
+                <span class="font-black text-emerald-600 text-xs block mt-1">TZS {{ rel.price|floatformat:"-2"|intcomma
+                    }}</span>
             </a>
             {% endfor %}
         </div>
@@ -209,56 +245,62 @@
     {% endif %}
 
     <!-- FULLSCREEN IMAGE LIGHTBOX MODAL -->
-    <div id="imageLightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4">
+    <div id="imageLightboxModal"
+        class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4">
         <div class="w-full max-w-4xl flex items-center justify-between text-white pb-3">
             <h3 id="lightboxTitle" class="text-sm font-bold truncate"></h3>
-            <button type="button" onclick="closeImageModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            <button type="button" onclick="closeImageModal()"
+                class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
             </button>
         </div>
-        <div class="relative max-w-4xl max-h-[85vh] w-full flex items-center justify-center overflow-hidden rounded-2xl bg-black/40 p-2" onclick="closeImageModal()">
-            <img id="lightboxImg" src="" alt="Product Full View" class="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl">
+        <div class="relative max-w-4xl max-h-[85vh] w-full flex items-center justify-center overflow-hidden rounded-2xl bg-black/40 p-2"
+            onclick="closeImageModal()">
+            <img id="lightboxImg" src="" alt="Product Full View"
+                class="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl">
         </div>
     </div>
 
 </div>
 
 <script>
-let isCoverMode = false;
-function toggleImageFit() {
-    const img = document.getElementById('mainProductImg');
-    const text = document.getElementById('fitText');
-    const backdrop = document.getElementById('ambientBackdrop');
-    if (!img) return;
+    let isCoverMode = false;
+    function toggleImageFit() {
+        const img = document.getElementById('mainProductImg');
+        const text = document.getElementById('fitText');
+        const backdrop = document.getElementById('ambientBackdrop');
+        if (!img) return;
 
-    isCoverMode = !isCoverMode;
-    if (isCoverMode) {
-        img.classList.remove('object-contain', 'p-2', 'sm:p-4', 'md:p-6');
-        img.classList.add('object-cover', 'p-0');
-        if (text) text.textContent = 'Ona Yote';
-        if (backdrop) backdrop.classList.add('hidden');
-    } else {
-        img.classList.remove('object-cover', 'p-0');
-        img.classList.add('object-contain', 'p-2', 'sm:p-4', 'md:p-6');
-        if (text) text.textContent = 'Jaza Frame';
-        if (backdrop) backdrop.classList.remove('hidden');
+        isCoverMode = !isCoverMode;
+        if (isCoverMode) {
+            img.classList.remove('object-contain', 'p-2', 'sm:p-4', 'md:p-6');
+            img.classList.add('object-cover', 'p-0');
+            if (text) text.textContent = 'Ona Yote';
+            if (backdrop) backdrop.classList.add('hidden');
+        } else {
+            img.classList.remove('object-cover', 'p-0');
+            img.classList.add('object-contain', 'p-2', 'sm:p-4', 'md:p-6');
+            if (text) text.textContent = 'Jaza Frame';
+            if (backdrop) backdrop.classList.remove('hidden');
+        }
     }
-}
 
-function openImageModal(imgUrl, title) {
-    const modal = document.getElementById('imageLightboxModal');
-    const modalImg = document.getElementById('lightboxImg');
-    const modalTitle = document.getElementById('lightboxTitle');
-    if (modal && modalImg) {
-        modalImg.src = imgUrl;
-        if (modalTitle) modalTitle.textContent = title || '';
-        modal.classList.remove('hidden');
+    function openImageModal(imgUrl, title) {
+        const modal = document.getElementById('imageLightboxModal');
+        const modalImg = document.getElementById('lightboxImg');
+        const modalTitle = document.getElementById('lightboxTitle');
+        if (modal && modalImg) {
+            modalImg.src = imgUrl;
+            if (modalTitle) modalTitle.textContent = title || '';
+            modal.classList.remove('hidden');
+        }
     }
-}
 
-function closeImageModal() {
-    const modal = document.getElementById('imageLightboxModal');
-    if (modal) modal.classList.add('hidden');
-}
+    function closeImageModal() {
+        const modal = document.getElementById('imageLightboxModal');
+        if (modal) modal.classList.add('hidden');
+    }
 </script>
 {% endblock %}

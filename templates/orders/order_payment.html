@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block title %}Malipo ya Oda #{{ order.id }} — Smart Arena{% endblock %}
 
@@ -52,7 +53,7 @@
             </div>
             <div class="text-right">
                 <span class="text-xs text-slate-500 block">Kiasi Kinachotakiwa:</span>
-                <span class="text-2xl font-black text-emerald-600">TZS {{ order.total_amount }}</span>
+                <span class="text-2xl font-black text-emerald-600">TZS {{ order.total_amount|floatformat:"-2"|intcomma }}</span>
             </div>
         </div>
 
@@ -77,7 +78,7 @@
                     </li>
                     <li class="flex items-start gap-2.5">
                         <span class="w-5 h-5 rounded-full bg-emerald-200 text-emerald-900 font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
-                        <span>Weka kiasi kamili cha <strong>TZS {{ order.total_amount }}</strong> na tumia jina/simu ya <strong>{{ order.phone }}</strong> kama kumbukumbu ya muamala.</span>
+                        <span>Weka kiasi kamili cha <strong>TZS {{ order.total_amount|floatformat:"-2"|intcomma }}</strong> na tumia jina/simu ya <strong>{{ order.phone }}</strong> kama kumbukumbu ya muamala.</span>
                     </li>
                     <li class="flex items-start gap-2.5">
                         <span class="w-5 h-5 rounded-full bg-emerald-200 text-emerald-900 font-bold flex items-center justify-center shrink-0 text-[11px]">4</span>
@@ -96,7 +97,7 @@
                 Malipo Wakati wa Kupokea (Cash on Delivery)
             </h3>
             <p class="text-xs text-slate-700 leading-relaxed mb-3">
-                Utakabidhiwa mzigo wako na kulipa kiasi cha <strong>TZS {{ order.total_amount }}</strong> taslimu kwa afisa usafirishaji wetu katika anwani uliyoweka:
+                Utakabidhiwa mzigo wako na kulipa kiasi cha <strong>TZS {{ order.total_amount|floatformat:"-2"|intcomma }}</strong> taslimu kwa afisa usafirishaji wetu katika anwani uliyoweka:
             </p>
             <div class="bg-white p-3 rounded-xl border border-blue-200 text-xs text-slate-800 font-semibold">
                 📍 {{ order.address }}, {{ order.region }} (Mpokeaji: {{ order.full_name }} — {{ order.phone }})

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block title %}{% if selected_category %}{{ selected_category.name }} — Smart Arena{% else %}Bidhaa Zote — Smart Arena{% endif %}{% endblock %}
 
@@ -75,7 +76,7 @@
                 <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                     <div>
                         <span class="text-[10px] text-slate-400 block -mb-0.5">Bei</span>
-                        <span class="font-black text-emerald-600 text-sm sm:text-base">TZS {{ product.price }}</span>
+                        <span class="font-black text-emerald-600 text-sm sm:text-base">TZS {{ product.price|floatformat:"-2"|intcomma }}</span>
                     </div>
 
                     <a href="{% url 'products:product_detail' product.slug %}" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white text-xs font-bold transition flex items-center gap-1">

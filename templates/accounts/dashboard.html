@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block title %}Akaunti Yangu — Smart Arena{% endblock %}
 
@@ -89,7 +90,7 @@
                 </div>
 
                 <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2">
-                    <span class="font-black text-emerald-600 text-base">TZS {{ order.total_amount }}</span>
+                    <span class="font-black text-emerald-600 text-base">TZS {{ order.total_amount|floatformat:"-2"|intcomma }}</span>
                     <a href="{% url 'accounts:order_detail' order.id %}"
                         class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
                         Tazama Maelezo

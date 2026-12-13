@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block title %}Kikapu Chako cha Manunuzi — Smart Arena{% endblock %}
 
@@ -60,7 +61,7 @@
                                 </div>
                             </td>
                             <td class="px-6 py-4 font-semibold text-slate-700 whitespace-nowrap">
-                                TZS {{ item.price }}
+                                TZS {{ item.price|floatformat:"-2"|intcomma }}
                             </td>
                             <td class="px-6 py-4">
                                 <form action="{% url 'cart:cart_add' item.product.id %}" method="post"
@@ -81,7 +82,7 @@
                                 </form>
                             </td>
                             <td class="px-6 py-4 font-extrabold text-slate-900 whitespace-nowrap">
-                                TZS {{ item.total_price }}
+                                TZS {{ item.total_price|floatformat:"-2"|intcomma }}
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <form action="{% url 'cart:cart_remove' item.product.id %}" method="post"
@@ -123,8 +124,8 @@
                             </a>
                             <span class="text-xs text-slate-400 block">{{ item.product.category.name }}</span>
                             <div class="flex items-baseline justify-between mt-2">
-                                <span class="text-xs text-slate-500">TZS {{ item.price }}</span>
-                                <span class="font-extrabold text-slate-900 text-sm">TZS {{ item.total_price }}</span>
+                                <span class="text-xs text-slate-500">TZS {{ item.price|floatformat:"-2"|intcomma }}</span>
+                                <span class="font-extrabold text-slate-900 text-sm">TZS {{ item.total_price|floatformat:"-2"|intcomma }}</span>
                             </div>
                         </div>
                     </div>
@@ -186,7 +187,7 @@
                 <div class="space-y-2 text-xs">
                     <div class="flex justify-between text-slate-600">
                         <span>Jumla ya Bidhaa:</span>
-                        <span class="font-semibold text-slate-800">TZS {{ cart.get_total_price }}</span>
+                        <span class="font-semibold text-slate-800">TZS {{ cart.get_total_price|floatformat:"-2"|intcomma }}</span>
                     </div>
                     <div class="flex justify-between text-slate-600">
                         <span>Usafirishaji:</span>
@@ -194,7 +195,7 @@
                     </div>
                     <div class="flex justify-between items-baseline pt-3 border-t border-slate-100">
                         <span class="text-sm font-extrabold text-slate-900">Jumla Kuu:</span>
-                        <span class="text-xl font-black text-emerald-600">TZS {{ cart.get_total_price }}</span>
+                        <span class="text-xl font-black text-emerald-600">TZS {{ cart.get_total_price|floatformat:"-2"|intcomma }}</span>
                     </div>
                 </div>
 

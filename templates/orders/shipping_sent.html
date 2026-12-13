@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Ombi la Usafirishaji #SHIP-{{ shipping_req.id }} — Smart Arena{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 text-center">
+        <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 ring-8 ring-green-50">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+        <span class="text-xs font-bold uppercase tracking-wider text-green-800 bg-green-50 px-3 py-1 rounded-full">
+            Kumbukumbu #SHIP-{{ shipping_req.id }}
+        </span>
+        <h1 class="text-2xl font-black text-slate-900 mt-2">Taarifa za Usafirishaji Zimeandaliwa!</h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-md mx-auto">
+            Bofya kitufe cha kijani hapa chini kutuma taarifa hizi moja kwa moja <strong>WhatsApp</strong> ili upate mrejesho wa haraka.
+        </p>
+
+        {% if whatsapp_url %}
+        <div class="mt-6">
+            <a id="whatsappSendBtn" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-green-600 hover:bg-green-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-green-600/25 transition">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.906-.125-.453-.141-1.031-.344-1.766-.656-3.109-1.344-5.141-4.5-5.297-4.703-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.609-.391.813-.391.203 0 .406 0 .578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.516-.156.156-.313.328-.141.641.172.313.781 1.297 1.672 2.094 1.156 1.031 2.125 1.344 2.438 1.5.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.813.859 2.125 1.016.313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>
+                <span>Tuma Taarifa WhatsApp Sasa &rarr;</span>
+            </a>
+        </div>
+        {% else %}
+        <div class="mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+            Ombi lako limehifadhiwa kwenye mfumo. Namba ya WhatsApp bado haijawekwa kwenye Admin — timu yetu itakupigia kupitia <strong>{{ shipping_req.customer_phone }}</strong>.
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-sm font-extrabold text-slate-900">Muhtasari wa Ujumbe wa Usafirishaji</h2>
+            <button type="button" onclick="copyWaMessage()"
+                class="text-xs font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 px-3 py-1 rounded-lg cursor-pointer">
+                Nakili Ujumbe
+            </button>
+        </div>
+        <pre id="waMessagePreview" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed">{{ wa_message }}</pre>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <a href="{% url 'orders:shipping' %}"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold text-center transition">
+                Ombi Jingine la Usafirishaji
+            </a>
+            <a href="{% url 'products:product_list' %}"
+                class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold text-center transition">
+                Rudi Dukani
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function copyWaMessage() {
+    const text = document.getElementById('waMessagePreview')?.textContent || '';
+    if (navigator.clipboard && text) {
+        navigator.clipboard.writeText(text).then(() => alert('Ujumbe umenakiliwa!'));
+    }
+}
+{% if auto_open_whatsapp and whatsapp_url %}
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+        window.open("{{ whatsapp_url|escapejs }}", "_blank", "noopener,noreferrer");
+    }, 500);
+});
+{% endif %}
+</script>
+{% endblock %}

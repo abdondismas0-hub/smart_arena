@@ -1,34 +1,192 @@
 {% extends "base.html" %}
+{% load humanize %}
 
 {% block title %}Smart Arena - Karibu{% endblock %}
 
 {% block content %}
-<section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-8">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        <div class="max-w-2xl">
-            <span
-                class="inline-block text-xs font-semibold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full mb-3">
-                Smart Arena Storefront
-            </span>
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2">
-                Karibu Smart Arena
+<!-- MODERN HERO SECTION + 5 LATEST PRODUCTS SLIDESHOW -->
+<section class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white shadow-2xl border border-slate-800/80 mb-8">
+    <!-- Decorative background glow -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-500/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-teal-400/15 blur-3xl"></div>
+
+    <div class="relative z-10 p-6 sm:p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+        <!-- LEFT: STOREFRONT HERO COPY & TRUST PILLS -->
+        <div class="lg:col-span-6 space-y-5">
+            <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 px-3.5 py-1.5 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Smart Arena • Maduka Salama Tanzania</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.1] text-white">
+                Bidhaa Halisi kwa <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Bei Nafuu</span> &amp; Uhakika.
             </h1>
-            <p class="text-slate-600">
-                Pata bidhaa bora kwa urahisi, weka kwenye kikapu, na kamilisha checkout kwa hatua chache salama.
+
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+                Chagua vifaa na bidhaa mpya zilizopakiwa leo, ongeza kwenye kikapu chako, au uliza msaidizi wetu wa AI na WhatsApp kwa maelekezo ya papo hapo.
             </p>
+
+            <!-- HERO PRIMARY ACTIONS -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+                <a href="{% url 'products:product_list' %}"
+                    class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all">
+                    <span>Vinjari Bidhaa Zote</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </a>
+
+                {% if cart|length > 0 %}
+                <a href="{% url 'orders:order_create' %}"
+                    class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm px-5 py-3.5 rounded-xl shadow-lg transition-all">
+                    <span>Checkout ({{ cart|length }})</span>
+                </a>
+                {% elif store_whatsapp_url %}
+                <a href="{{ store_whatsapp_url }}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm px-5 py-3.5 rounded-xl backdrop-blur-sm transition-all">
+                    <span>💬 Uliza WhatsApp</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- TRUST HIGHLIGHTS -->
+            <div class="grid grid-cols-3 gap-3 pt-4 border-t border-white/10 text-xs">
+                <div>
+                    <span class="font-extrabold text-emerald-400 block">100% Salama</span>
+                    <span class="text-slate-400 text-[11px]">Malipo yaliyohakikiwa</span>
+                </div>
+                <div>
+                    <span class="font-extrabold text-emerald-400 block">Haraka Mikoani</span>
+                    <span class="text-slate-400 text-[11px]">Usafirishaji wa uhakika</span>
+                </div>
+                <div>
+                    <span class="font-extrabold text-emerald-400 block">Msaada Papo Hapo</span>
+                    <span class="text-slate-400 text-[11px]">AI &amp; WhatsApp 24/7</span>
+                </div>
+            </div>
         </div>
-        <div class="flex flex-wrap gap-3">
-            <a href="{% url 'products:product_list' %}"
-                class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-3 rounded-xl transition">
-                Vinjari Bidhaa
-            </a>
-            {% if cart|length > 0 %}
-            <a href="{% url 'orders:order_create' %}"
-                class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-5 py-3 rounded-xl transition">
-                Nenda Checkout ({{ cart|length }})
-            </a>
+
+        <!-- RIGHT: MODERN INTERACTIVE 5-PRODUCT SLIDESHOW -->
+        <div class="lg:col-span-6">
+            {% if hero_slides %}
+            <div id="heroSlideshow" class="relative rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 sm:p-5 shadow-2xl">
+
+                <!-- Top Header Bar of Slideshow -->
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">
+                            Bidhaa 5 Mpya Zaidi
+                        </span>
+                        <span id="heroSlideCounter" class="text-xs font-bold text-slate-300">
+                            1 / {{ hero_slides|length }}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="prevHeroSlide()" aria-label="Bidhaa Iliyotangulia"
+                            class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <button type="button" onclick="nextHeroSlide()" aria-label="Bidhaa Inayofuata"
+                            class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Slides Container -->
+                <div class="relative overflow-hidden rounded-xl bg-slate-900/70 border border-white/10 min-h-[340px] sm:min-h-[370px]">
+                    {% for slide in hero_slides %}
+                    <div class="hero-slide transition-all duration-500 ease-out {% if not forloop.first %}hidden opacity-0{% else %}opacity-100{% endif %}"
+                        data-slide-index="{{ forloop.counter0 }}">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 items-center">
+                            <!-- Slide Adaptive Image -->
+                            <a href="{% url 'products:product_detail' slide.slug %}"
+                                class="sm:col-span-6 relative h-52 sm:h-[370px] bg-slate-800/80 overflow-hidden flex items-center justify-center group">
+                                {% if slide.image %}
+                                <div class="absolute inset-0 bg-cover bg-center filter blur-xl opacity-35 scale-125"
+                                    style="background-image: url('{{ slide.image.url }}');"></div>
+                                <img src="{{ slide.image.url }}" alt="{{ slide.name }}"
+                                    class="relative z-10 w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-500">
+                                {% else %}
+                                <div class="text-5xl text-slate-400">🛍️</div>
+                                {% endif %}
+                                <span class="absolute top-3 left-3 z-20 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-500 text-slate-950 shadow">
+                                    Mpya #{{ forloop.counter }}
+                                </span>
+                            </a>
+
+                            <!-- Slide Details -->
+                            <div class="sm:col-span-6 p-5 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 block">
+                                        {{ slide.category.name }}
+                                    </span>
+                                    <a href="{% url 'products:product_detail' slide.slug %}"
+                                        class="text-lg sm:text-xl font-black text-white hover:text-emerald-300 transition line-clamp-2 mt-1 block leading-snug">
+                                        {{ slide.name }}
+                                    </a>
+                                    {% if slide.description %}
+                                    <p class="text-xs text-slate-300/90 mt-2 line-clamp-3 leading-relaxed">
+                                        {{ slide.description }}
+                                    </p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="space-y-3 pt-2 border-t border-white/10">
+                                    <div>
+                                        <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Bei ya Sasa</span>
+                                        <span class="text-2xl font-black text-emerald-400">
+                                            TZS {{ slide.price|floatformat:"-2"|intcomma }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <a href="{% url 'products:product_detail' slide.slug %}"
+                                            class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs text-center transition">
+                                            Nunua / Angalia &rarr;
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Dots & Mini Thumbnail Switcher -->
+                <div class="mt-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-1.5" id="heroSlideDots">
+                        {% for slide in hero_slides %}
+                        <button type="button" onclick="goToHeroSlide({{ forloop.counter0 }})"
+                            aria-label="Onyesha slaidi ya {{ forloop.counter }}"
+                            class="hero-dot h-2 rounded-full transition-all duration-300 cursor-pointer {% if forloop.first %}w-7 bg-emerald-400{% else %}w-2 bg-white/30 hover:bg-white/60{% endif %}"></button>
+                        {% endfor %}
+                    </div>
+
+                    <div class="hidden sm:flex items-center gap-1.5">
+                        {% for slide in hero_slides %}
+                        <button type="button" onclick="goToHeroSlide({{ forloop.counter0 }})" title="{{ slide.name }}"
+                            class="hero-thumb w-8 h-8 rounded-lg overflow-hidden border-2 transition cursor-pointer bg-slate-800 {% if forloop.first %}border-emerald-400 scale-105{% else %}border-white/15 opacity-60 hover:opacity-100{% endif %}">
+                            {% if slide.image %}
+                            <img src="{{ slide.image.url }}" alt="{{ slide.name }}" class="w-full h-full object-cover">
+                            {% else %}
+                            <span class="text-xs flex items-center justify-center h-full">🛍️</span>
+                            {% endif %}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+            {% else %}
+            <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-8 text-center space-y-3">
+                <div class="text-5xl">🛍️</div>
+                <h3 class="text-lg font-extrabold text-white">Bidhaa Mpya Zinakuja Hivi Punde</h3>
+                <p class="text-xs text-slate-300">Ongeza bidhaa kupitia Django Admin ili zionekane kwenye slideshow ya mbele.</p>
+            </div>
             {% endif %}
         </div>
+
     </div>
 </section>
 
@@ -99,7 +257,7 @@
                 <div>
                     <span class="text-[10px] sm:text-xs text-slate-400 font-bold uppercase tracking-wider">{{ product.category.name }}</span>
                     <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm mt-0.5 line-clamp-2 leading-tight">{{ product.name }}</h3>
-                    <p class="text-emerald-600 font-black mt-1.5 sm:mt-2 text-sm sm:text-base">TZS {{ product.price }}</p>
+                    <p class="text-emerald-600 font-black mt-1.5 sm:mt-2 text-sm sm:text-base">TZS {{ product.price|floatformat:"-2"|intcomma }}</p>
                 </div>
                 <a href="{% url 'products:product_detail' product.slug %}"
                     class="mt-3 block text-center bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold py-2 sm:py-2.5 rounded-xl transition">
@@ -112,4 +270,91 @@
         {% endfor %}
     </div>
 </section>
+
+{% if hero_slides %}
+<script>
+    (function () {
+        const slides = Array.from(document.querySelectorAll('.hero-slide'));
+        const dots = Array.from(document.querySelectorAll('.hero-dot'));
+        const thumbs = Array.from(document.querySelectorAll('.hero-thumb'));
+        const counter = document.getElementById('heroSlideCounter');
+        const container = document.getElementById('heroSlideshow');
+        if (!slides.length) return;
+
+        let currentIndex = 0;
+        let timer = null;
+
+        function renderSlide(idx) {
+            currentIndex = (idx + slides.length) % slides.length;
+            slides.forEach((slide, i) => {
+                if (i === currentIndex) {
+                    slide.classList.remove('hidden');
+                    requestAnimationFrame(() => {
+                        slide.classList.remove('opacity-0');
+                        slide.classList.add('opacity-100');
+                    });
+                } else {
+                    slide.classList.add('hidden', 'opacity-0');
+                    slide.classList.remove('opacity-100');
+                }
+            });
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('w-7', i === currentIndex);
+                dot.classList.toggle('bg-emerald-400', i === currentIndex);
+                dot.classList.toggle('w-2', i !== currentIndex);
+                dot.classList.toggle('bg-white/30', i !== currentIndex);
+            });
+
+            thumbs.forEach((thumb, i) => {
+                thumb.classList.toggle('border-emerald-400', i === currentIndex);
+                thumb.classList.toggle('scale-105', i === currentIndex);
+                thumb.classList.toggle('border-white/15', i !== currentIndex);
+                thumb.classList.toggle('opacity-60', i !== currentIndex);
+            });
+
+            if (counter) {
+                counter.textContent = `${currentIndex + 1} / ${slides.length}`;
+            }
+        }
+
+        function resetTimer() {
+            if (timer) clearInterval(timer);
+            if (slides.length > 1) {
+                timer = setInterval(() => renderSlide(currentIndex + 1), 4500);
+            }
+        }
+
+        window.nextHeroSlide = function () {
+            renderSlide(currentIndex + 1);
+            resetTimer();
+        };
+        window.prevHeroSlide = function () {
+            renderSlide(currentIndex - 1);
+            resetTimer();
+        };
+        window.goToHeroSlide = function (idx) {
+            renderSlide(idx);
+            resetTimer();
+        };
+
+        if (container) {
+            container.addEventListener('mouseenter', () => { if (timer) clearInterval(timer); });
+            container.addEventListener('mouseleave', resetTimer);
+
+            let touchStartX = 0;
+            container.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+            container.addEventListener('touchend', (e) => {
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 40) {
+                    if (diff < 0) window.nextHeroSlide();
+                    else window.prevHeroSlide();
+                }
+            }, { passive: true });
+        }
+
+        resetTimer();
+    })();
+</script>
+{% endif %}
 {% endblock %}

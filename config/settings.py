@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     'cloudinary',
     'apps.core',
     'apps.accounts',
@@ -81,6 +82,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'apps.cart.context_processors.cart',
+                'apps.core.context_processors.store_contact',
             ],
         },
     },
@@ -246,6 +248,9 @@ MAILERS = {
 }
 
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Smart Arena <noreply@smartarena.co.tz>')
+
+# Store WhatsApp Business Number (fallback kama haijawekwa kwenye Admin -> Shipping Settings)
+WHATSAPP_NUMBER = _clean_env('WHATSAPP_NUMBER', 'STORE_WHATSAPP_NUMBER')
 
 AUTH_USER_MODEL = "accounts.User"
 

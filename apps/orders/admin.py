@@ -1,7 +1,7 @@
 from django.contrib import admin, messages
 from django.utils import timezone
-from .models import Order, OrderItem
-from .services import mark_order_paid, restore_order_stock
+from .models import Order, OrderItem, ShippingCompany, ShippingRequest, ShippingSetting
+from .services import get_store_whatsapp_config, mark_order_paid, restore_order_stock
 
 
 class OrderItemInline(admin.TabularInline):
@@ -64,3 +64,70 @@ class OrderAdmin(admin.ModelAdmin):
             f"Oda zimeghairiwa na stoo imerudishwa kwa oda {restored_orders}.",
             messages.INFO,
         )
+
+
+@admin.register(ShippingSetting)
+class ShippingSettingAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "is_shipping_available", "store_whatsapp_number", "updated_at")
+    list_editable = ("is_shipping_available", "store_whatsapp_number")
+
+    def has_add_permission(self, request):
+        return not ShippingSetting.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        ShippingSetting.get_solo()
+        wa_cfg = get_store_whatsapp_config()
+        if not wa_cfg["number"]:
+            messages.warning(
+                request,
+                "Hujaweka namba ya WhatsApp bado! Bonyeza hapa chini kuingiza 'Namba ya WhatsApp ya Duka' (mf. 255712345678) ili kitufe cha WhatsApp na usafirishaji vitume ujumbe kwako.",
+            )
+        return super().changelist_view(request, extra_context=extra_context)
+
+
+@admin.register(ShippingCompany)
+class ShippingCompanyAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "coverage_areas",
+        "estimated_delivery",
+        "estimated_cost",
+        "whatsapp_number",
+        "is_active",
+        "created_at",
+    )
+    list_filter = ("is_active", "created_at")
+    list_editable = ("is_active", "estimated_cost")
+    search_fields = ("name", "coverage_areas", "description")
+    actions = ["action_activate_companies", "action_deactivate_companies"]
+
+    @admin.action(description="Washa (Activate) makampuni yaliyochaguliwa")
+    def action_activate_companies(self, request, queryset):
+        updated = queryset.update(is_active=True)
+        self.message_user(request, f"Makampuni {updated} yamewashwa.", messages.SUCCESS)
+
+    @admin.action(description="Zima (Not available) makampuni yaliyochaguliwa")
+    def action_deactivate_companies(self, request, queryset):
+        updated = queryset.update(is_active=False)
+        self.message_user(request, f"Makampuni {updated} yamezimwa.", messages.INFO)
+
+
+@admin.register(ShippingRequest)
+class ShippingRequestAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "customer_name",
+        "customer_phone",
+        "shipping_company",
+        "destination_region",
+        "order",
+        "status",
+        "created_at",
+    )
+    list_filter = ("status", "shipping_company", "destination_region", "created_at")
+    list_editable = ("status",)
+    search_fields = ("id", "customer_name", "customer_phone", "destination_region", "destination_address", "order_reference")
+    readonly_fields = ("created_at", "updated_at")

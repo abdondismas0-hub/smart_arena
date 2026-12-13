@@ -10,13 +10,17 @@ from .ai_assistant import ask_smart_arena_ai
 
 def home(request):
     categories = Category.objects.filter(is_active=True)
-    featured_products = Product.objects.filter(
+    active_products = Product.objects.filter(
         is_available=True,
         category__is_active=True,
-    ).select_related("category")[:8]
+    ).select_related("category").order_by("-created_at")
+
+    hero_slides = list(active_products[:5])
+    featured_products = active_products[:8]
 
     context = {
         "categories": categories,
+        "hero_slides": hero_slides,
         "featured_products": featured_products,
         "ai_answer": request.session.pop("ai_answer", None),
         "ai_question": request.session.pop("ai_question", ""),
